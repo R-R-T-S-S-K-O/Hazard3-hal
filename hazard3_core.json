@@ -1,0 +1,400 @@
+{
+  "core": "hazard3",
+  "repo": "https://github.com/Wren6991/Hazard3",
+  "sources": ["https://github.com/Wren6991/Hazard3/tree/stable/doc/sections"],
+  "version": "1.1.1",
+  "xlen": 32,
+  "priv": ["M", "U"],
+  "isa": {
+    "base": ["RV32I", "RV32E"],
+    "mandatory": ["Zicsr"],
+    "optional_standard": [
+      "M",
+      "A",
+      "C",
+      "Zifencei",
+      "Zilsd",
+      "Zba",
+      "Zbb",
+      "Zbc",
+      "Zbs",
+      "Zbkb",
+      "Zbkx",
+      "Zcb",
+      "Zclsd",
+      "Zcmp",
+      "Zihintpause",
+      "Zicntr"
+    ],
+    "custom_extensions": [
+      { "name": "Xh3misa", "version": "1.0", "enabled_by": "CSR_M_MANDATORY" },
+      { "name": "Xh3irq", "version": "1.0", "enabled_by": "EXTENSION_XH3IRQ" },
+      { "name": "Xh3pmpm", "version": "1.0", "enabled_by": "EXTENSION_XH3PMPM" },
+      { "name": "Xh3power", "version": "1.0", "enabled_by": "EXTENSION_XH3POWER" },
+      { "name": "Xh3bextm", "version": "1.0", "enabled_by": "EXTENSION_XH3BEXTM" }
+    ]
+  },
+  "unsupported": [
+    "sstatus",
+    "sie",
+    "stvec",
+    "sscratch",
+    "sepc",
+    "scause",
+    "stval",
+    "sip",
+    "satp",
+    "scounteren",
+    "senvcfg",
+    "medeleg",
+    "mideleg",
+    "medelegh",
+    "time",
+    "timeh",
+    "cycle",
+    "cycleh",
+    "instret",
+    "instreth",
+    "dscratch0",
+    "dscratch1"
+  ],
+  "custom_csrs": [
+    {
+      "name": "h3.pmpcfgm0",
+      "symbol": "h3_pmpcfgm0",
+      "address": "0xBD0",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3pmpm",
+      "fields": {
+        "m": { "bits": "15:0", "access": "RW" }
+      },
+      "description": "PMP M-mode configuration: enforces PMP regions 0..15 in M-mode without locking."
+    },
+    {
+      "name": "h3.meiea",
+      "symbol": "h3_meiea",
+      "address": "0xBE0",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3irq",
+      "windowed": true,
+      "fields": {
+        "window": { "bits": "31:16", "access": "RW" },
+        "index": { "bits": "4:0", "access": "WO" }
+      },
+      "description": "External interrupt enable array (512-bit vector accessed in 16-bit windows)."
+    },
+    {
+      "name": "h3.meipa",
+      "symbol": "h3_meipa",
+      "address": "0xBE1",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3irq",
+      "windowed": true,
+      "fields": {
+        "window": { "bits": "31:16", "access": "RO" },
+        "index": { "bits": "4:0", "access": "WO" }
+      },
+      "description": "External interrupt pending array (window bits RO, index bits WO)."
+    },
+    {
+      "name": "h3.meifa",
+      "symbol": "h3_meifa",
+      "address": "0xBE2",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3irq",
+      "windowed": true,
+      "fields": {
+        "window": { "bits": "31:16", "access": "RW" },
+        "index": { "bits": "4:0", "access": "WO" }
+      },
+      "description": "External interrupt force array (cleared automatically when returned by h3.meinext)."
+    },
+    {
+      "name": "h3.meipra",
+      "symbol": "h3_meipra",
+      "address": "0xBE3",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3irq",
+      "windowed": true,
+      "fields": {
+        "window": { "bits": "31:16", "access": "RW" },
+        "index": { "bits": "6:0", "access": "WO" }
+      },
+      "description": "External interrupt priority array (four 4-bit priorities per 16-bit window)."
+    },
+    {
+      "name": "h3.meinext",
+      "symbol": "h3_meinext",
+      "address": "0xBE4",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3irq",
+      "fields": {
+        "noirq": { "bits": "31:31", "access": "RO" },
+        "irq": { "bits": "10:2", "access": "RO" },
+        "update": { "bits": "0:0", "access": "WO" }
+      },
+      "description": "Get next highest-priority external interrupt index << 2 and atomically update preemption context."
+    },
+    {
+      "name": "h3.meicontext",
+      "symbol": "h3_meicontext",
+      "address": "0xBE5",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3irq",
+      "fields": {
+        "pppreempt": { "bits": "31:28", "access": "RW" },
+        "ppreempt": { "bits": "27:24", "access": "RW" },
+        "preempt": { "bits": "20:16", "access": "RW" },
+        "noirq": { "bits": "15:15", "access": "RW" },
+        "irq": { "bits": "12:4", "access": "RW" },
+        "mtiesave": { "bits": "3:3", "access": "RW" },
+        "msiesave": { "bits": "2:2", "access": "RW" },
+        "clearts": { "bits": "1:1", "access": "WO" },
+        "mreteirq": { "bits": "0:0", "access": "RW" }
+      },
+      "description": "External interrupt preemption stack and nested M-mode IRQ context."
+    },
+    {
+      "name": "h3.msleep",
+      "symbol": "h3_msleep",
+      "address": "0xBF0",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3power",
+      "fields": {
+        "sleeponblock": { "bits": "2:2", "access": "RW" },
+        "powerdown": { "bits": "1:1", "access": "RW" },
+        "deepsleep": { "bits": "0:0", "access": "RW" }
+      },
+      "description": "M-mode sleep state control for WFI and h3.block."
+    },
+    {
+      "name": "h3.misa",
+      "symbol": "h3_misa",
+      "address": "0xBF1",
+      "priv-mode": "M",
+      "writable": true,
+      "extension": "Xh3misa",
+      "windowed": true,
+      "description": "Extended ISA and custom extension version bitmap indexed via CSR write data (0x400=len, 0x401=custom_len, 0x500..=Xh3* versions)."
+    },
+    {
+      "name": "h3.dmdata0",
+      "symbol": "h3_dmdata0",
+      "address": "0xBFF",
+      "priv-mode": "D",
+      "writable": true,
+      "extension": "DEBUG_SUPPORT",
+      "description": "Debug Module abstract data0 register mapped into CSR space (traps outside Debug Mode)."
+    }
+  ],
+  "differences": {
+    "mvendorid": {
+      "address": "0xF11",
+      "writable": false,
+      "fields": {
+        "bank": { "bits": "31:7", "notes": "JEP106 continuation code count (bank - 1)." },
+        "offset": { "bits": "6:0", "notes": "JEP106 vendor ID without parity bit." }
+      }
+    },
+    "marchid": {
+      "address": "0xF12",
+      "writable": false,
+      "reset-value": "0x0000001B",
+      "notes": "Hardwired to 0x1B (27), official RISC-V International ID for Hazard3."
+    },
+    "mimpid": {
+      "address": "0xF13",
+      "writable": false,
+      "fields": {
+        "prerelease": { "bits": "31:31" },
+        "major": { "bits": "27:24" },
+        "minor": { "bits": "23:16" },
+        "patch": { "bits": "15:8" },
+        "eco": { "bits": "7:4" }
+      }
+    },
+    "mhartid": {
+      "address": "0xF14",
+      "writable": false,
+      "notes": "Driven by mhartid_val input port (single hart per core)."
+    },
+    "mconfigptr": {
+      "address": "0xF15",
+      "writable": false,
+      "notes": "Driven by MCONFIGPTR_VAL parameter (4-byte aligned pointer or 0)."
+    },
+    "misa": {
+      "address": "0x301",
+      "writable": false,
+      "read-only-zero-fields": [
+        "B_BIT_UNUSED_WPRI",
+        "D",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K",
+        "L",
+        "N",
+        "P",
+        "Q",
+        "S",
+        "T",
+        "V",
+        "Y"
+      ],
+      "active-fields": ["MXL", "X", "U", "M", "I", "E", "C", "B", "A"],
+      "notes": "Entirely read-only; MXL=1 (32-bit), X=1 always (Xh3misa), B=1 iff Zba+Zbb+Zbs are all enabled."
+    },
+    "mstatus": {
+      "address": "0x300",
+      "read-only-zero-fields": [
+        "SIE",
+        "SPIE",
+        "UBE",
+        "SPP",
+        "VS",
+        "FS",
+        "XS",
+        "SUM",
+        "MXR",
+        "TVM",
+        "TSR",
+        "SD"
+      ],
+      "active-fields": ["TW", "MPRV", "MPP", "MPIE", "MIE"],
+      "warl-constraints": {
+        "TW": { "notes": "Hardwired to 0 when U_MODE=0." },
+        "MPRV": { "notes": "Hardwired to 0 when U_MODE=0." },
+        "MPP": {
+          "allowed-values": [0, 3],
+          "notes": "Supports 3 (M-mode) and 0 (U-mode if U_MODE=1); illegal values round to nearest supported mode."
+        }
+      }
+    },
+    "mstatush": {
+      "address": "0x310",
+      "writable": false,
+      "reset-value": "0x00000000",
+      "read-only-zero-fields": ["SBE", "MBE"],
+      "notes": "Hardwired to 0."
+    },
+    "mie": {
+      "address": "0x304",
+      "read-only-zero-fields": ["SSIE", "STIE", "SEIE", "LCOFIE"],
+      "active-fields": ["MEIE", "MTIE", "MSIE"],
+      "notes": "Upper 16 bits are reserved 0; external IRQs are filtered via h3.meiea."
+    },
+    "mip": {
+      "address": "0x344",
+      "writable": false,
+      "read-only-zero-fields": ["SSIP", "STIP", "SEIP", "LCOFIP"],
+      "active-fields": ["MEIP", "MTIP", "MSIP"],
+      "notes": "Entirely read-only on Hazard3 because S/U-mode writable interrupt bits are unimplemented."
+    },
+    "mtvec": {
+      "address": "0x305",
+      "active-fields": ["BASE", "MODE"],
+      "warl-constraints": {
+        "MODE": {
+          "allowed-values": [0, 1],
+          "notes": "Bit 1 is hardwired to 0; 0=Direct, 1=Vectored (external IRQs jump to BASE + 0x2C)."
+        }
+      },
+      "notes": "Bit writability controlled by MTVEC_WMASK parameter."
+    },
+    "mepc": {
+      "address": "0x341",
+      "warl-constraints": {
+        "bit-0": "hardwired-zero",
+        "bit-1": "writable-if-EXTENSION_C-else-zero"
+      }
+    },
+    "mcause": {
+      "address": "0x342",
+      "read-only-zero-bits": "30:5",
+      "active-fields": ["INT", "CODE"],
+      "supported-interrupt-codes": [3, 7, 11],
+      "supported-exception-codes": [0, 1, 2, 3, 4, 5, 6, 7, 8, 11],
+      "notes": "Bits [30:5] are hardwired to 0; only bit 31 and implemented cause LSBs are backed by registers."
+    },
+    "mtval": {
+      "address": "0x343",
+      "writable": false,
+      "reset-value": "0x00000000",
+      "notes": "Hardwired to 0 in Hazard3 v1.1.1."
+    },
+    "mcounteren": {
+      "address": "0x306",
+      "requires": "U_MODE",
+      "read-only-zero-bits": "31:3",
+      "active-fields": ["IR", "TM", "CY"],
+      "notes": "Only exists when U_MODE=1; TM has no hardware effect (time/timeh unimplemented) but is RW for M-mode emulation tracking."
+    },
+    "mcountinhibit": {
+      "address": "0x320",
+      "read-only-zero-bits": "31:3",
+      "active-fields": ["IR", "CY"],
+      "reset-value": "0x00000005",
+      "notes": "Both IR (bit 2) and CY (bit 0) reset to 1 (counters inhibited at reset)."
+    },
+    "mhpmcounter3_31": {
+      "addresses": "0xB03..0xB1F",
+      "upper_addresses": "0xB83..0xB9F",
+      "writable": false,
+      "reset-value": "0x00000000",
+      "notes": "Hardwired to 0."
+    },
+    "mhpmevent3_31": {
+      "addresses": "0x323..0x33F",
+      "writable": false,
+      "reset-value": "0x00000000",
+      "notes": "Hardwired to 0."
+    },
+    "pmpcfg0_3": {
+      "addresses": "0x3A0..0x3A3",
+      "requires": "PMP_REGIONS > 0",
+      "notes": "Up to 16 regions; unused regions (index >= PMP_REGIONS) are hardwired to 0. A-field supports OFF(0), TOR(1 if PMP_MATCH_TOR), NA4(2 if PMP_MATCH_NAPOT and PMP_GRAIN==0), NAPOT(3 if PMP_MATCH_NAPOT). Writes flush instruction fetch (3-4 cycles)."
+    },
+    "pmpaddr0_15": {
+      "addresses": "0x3B0..0x3BF",
+      "requires": "PMP_REGIONS > 0",
+      "read-only-zero-bits": "31:30",
+      "notes": "30-bit word-granularity physical addresses; unused regions hardwired to 0. Writes flush instruction fetch (3-4 cycles)."
+    },
+    "tdata3": {
+      "address": "0x7A3",
+      "writable": false,
+      "reset-value": "0x00000000",
+      "notes": "Hardwired to 0 when DEBUG_SUPPORT=1; traps otherwise."
+    },
+    "dcsr": {
+      "address": "0x7B0",
+      "priv-mode": "D",
+      "read-only-fields": ["XDEBUGVER", "STEPIE", "STOPCOUNT", "STOPTIME", "CAUSE", "MPRVEN"],
+      "hardwired-values": {
+        "XDEBUGVER": 4,
+        "STEPIE": 0,
+        "STOPCOUNT": 1,
+        "STOPTIME": 1,
+        "MPRVEN": 0
+      },
+      "warl-constraints": {
+        "PRV": { "allowed-values": [0, 3] },
+        "EBREAKU": { "notes": "Hardwired to 0 when U_MODE=0." }
+      }
+    }
+  },
+  "timing_and_bus_notes": {
+    "fetch_flush_csrs": ["pmpaddr0..15", "pmpcfg0..3", "tcontrol", "tdata1", "tdata2"],
+    "fence_behavior": "All data fences execute identically (fence_d_vld -> fence_rdy); fence.i flushes prefetch buffer and BTB after data-phase store completion."
+  }
+}
