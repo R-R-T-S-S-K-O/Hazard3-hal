@@ -1,12 +1,10 @@
-# Hazard3 Hal
+# Hazard3 HAL
 
-**Hazard3 Hal** is a **Submodule** of the repository [Riscv-hal](https://github.com/R-R-T-S-S-K-O/Riscv-Hal), it's not intendedd to be used alone.
-This submodule contain the exclueive logic of the **Hazard3 Core**.
+**Hazard3 HAL** is a **submodule** of the [Riscv-Hal](https://github.com/R-R-T-S-S-K-O/Riscv-Hal) repository. It is not intended to be used as a standalone library, as it contains the exclusive hardware abstraction logic for the **Hazard3 Core**.
 
-#### Father Repository
+## Parent Repository
 * [Riscv-Hal](https://github.com/R-R-T-S-S-K-O/Riscv-Hal)
 * [Riscv-Hal/cores](https://github.com/R-R-T-S-S-K-O/Riscv-Hal/tree/main/cores)
 
 ## Documentation
-
-See [/Documentation](./Documentation/) directory.
+See the [Documentation Index](./Documentation/INDEX.md) for further details.
